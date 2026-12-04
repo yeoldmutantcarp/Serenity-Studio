@@ -37,5 +37,8 @@
 <div class="modal-backdrop" id="settingsModal" hidden><section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="dialog-heading"><div><div class="eyebrow">MAKE YOURSELF AT HOME</div><h2 id="settingsTitle">Little preferences.</h2></div><button class="close-button" data-close-settings aria-label="Close settings">×</button></div>
 <label class="setting-line"><span><strong>Soft sound effects</strong><small>Gentle pops, taps and little tones.</small></span><input id="prefSound" type="checkbox" checked></label><label class="setting-line"><span><strong>Reduced motion</strong><small>Keep movement calm and minimal.</small></span><input id="prefMotion" type="checkbox"></label><label class="setting-line"><span><strong>Show little hints</strong><small>Helpful tips inside each toy.</small></span><input id="prefHints" type="checkbox" checked></label><label class="setting-line"><span><strong>Ambient atmosphere</strong><small>A quiet, low-volume background tone.</small></span><input id="prefAmbient" type="checkbox"></label>
 <div class="dialog-footer"><button class="button button-quiet" id="clearProgress">Clear saved progress</button><button class="button button-primary" data-close-settings>All set ✳</button></div></section></div>
-<div class="toast" id="toast" role="status" aria-live="polite"></div><script type="module" src="./src/main.js"></script>
+<div class="toast" id="toast" role="status" aria-live="polite"></div><script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+</script>
+<script type="module" src="./src/main.js"></script>
 </body></html>
