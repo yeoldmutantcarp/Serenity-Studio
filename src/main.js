@@ -1,7 +1,15 @@
 import {GAMES,getGame} from './catalog.js';
 import {Store} from './store.js';
 import {AudioStudio} from './audio.js';
-import {GameEngine} from './engine.js';
+let GameEngine;
+let rendererMode='3D';
+try{
+ ({GameEngine}=await import('./renderer/realism-engine.js'));
+}catch(error){
+ console.warn('3D renderer unavailable; switching to the classic canvas renderer.',error);
+ ({GameEngine}=await import('./engine.js'));
+ rendererMode='CLASSIC';
+}
 const $=selector=>document.querySelector(selector);
 const store=new Store();
 const audio=new AudioStudio();
@@ -31,7 +39,9 @@ const engine=new GameEngine($('#gameCanvas'),{
   stamp.textContent='Beautifully done ✳';
   window.setTimeout(()=>stamp.classList.remove('is-visible'),2400);
  },
- message:text=>toast(text)
+ message:text=>toast(text),
+ finish:(profile,index,total)=>{if(profile)$('#finishLabel').textContent=profile.label},
+ sceneReady:(id)=>{$('#savedStatus').textContent=rendererMode==='3D'?'REAL-TIME 3D / PBR STUDIO':'CLASSIC CANVAS MODE'}
 });
 
 function toast(message){
@@ -53,7 +63,7 @@ function renderGrid(){
  grid.innerHTML=filtered.map(game=>{
   const saved=state.favorites.includes(game.id);
   return '<button class="toy-card" data-game="'+game.id+'" style="--art-bg:linear-gradient(140deg,'+game.palette[0]+','+game.palette[1]+')">'+
-   '<div class="toy-art"><span class="toy-art-orb"></span><span class="toy-art-emoji">'+game.emoji+'</span></div>'+
+   '<div class="toy-art toy-art--'+game.id+'"><span class="toy-art-stage"></span><span class="toy-art-object"></span><span class="toy-art-object-secondary"></span><span class="toy-art-detail"></span><span class="toy-art-glint"></span><span class="toy-art-kicker">'+game.tag+'</span></div>'+
    '<div class="toy-card-copy"><div class="toy-card-top"><h3>'+game.title+'</h3><span class="favorite-mark '+(saved?'is-saved':'')+'">'+(saved?'♥':'♡')+'</span></div>'+
    '<p>'+game.subtitle+'</p><div class="toy-card-meta"><span>'+game.tag+'</span><span class="launch">OPEN ↗</span></div></div></button>';
  }).join('');
@@ -91,7 +101,7 @@ function openGame(id){
  home.hidden=true;
  gameView.hidden=false;
  document.body.classList.add('playing');
- $('#activeIcon').textContent=game.emoji;
+ $('#activeIcon').textContent='';$('#activeIcon').className='game-aside-icon game-aside-icon--'+id;
  $('#activeTitle').textContent=game.title;
  $('#activeDescription').textContent=game.description;
  $('#activeInstruction').textContent=game.instruction;
@@ -107,6 +117,9 @@ function openGame(id){
  engine.resize();
  engine.motion=store.get().motion;
  engine.start(id);
+ $('#finishLabel').textContent='Frosted Pearl';
+ $('#stageQuality').textContent=engine.quality?.toUpperCase?.()||'CLASSIC';
+ $('#stageLabel').textContent=(rendererMode==='3D'?'3D STUDIO / ':'CLASSIC STUDIO / ')+game.tag;
  store.update({lastGame:id});
  renderGrid();
  syncPreferences();
@@ -216,6 +229,15 @@ $('#viewToggle').addEventListener('click',()=>{
 $('#gameHow').addEventListener('click',()=>{
  const game=getGame(currentId);
  if(game)toast(game.instruction);
+});
+$('#stageFinish').addEventListener('click',()=>{
+ const profile=engine.cycleFinish?.();
+ if(profile){$('#finishLabel').textContent=profile.label;toast('Finish: '+profile.label)}
+ else toast('Realistic finishes need WebGL in this browser.');
+});
+$('#stageQuality').addEventListener('click',()=>{
+ const quality=engine.cycleQuality?.();
+ if(quality){$('#stageQuality').textContent=quality.toUpperCase();toast('Render quality: '+quality.toUpperCase())}
 });
 $('#stageHint').addEventListener('click',()=>{
  const hint=$('#canvasHint');
