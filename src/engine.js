@@ -1,3 +1,4 @@
+import {getGame} from './catalog.js';
 const COLORS={
  bubble:['#9ccfbd','#b9d8d0','#d2e5d8','#e6d6c6','#a8bfd0'],
  popit:['#e69fa8','#e8c18d','#d5d99d','#9fcdb4','#a9c5da','#c2b4d6'],
@@ -27,7 +28,7 @@ export class GameEngine{
  }
  start(id){
   this.stop();this.particles=[];this.pointer.down=false;
-  this.state={id,actions:0,items:[],lines:[],dots:[],foam:[],color:0,brush:COLORS.beads[0],flip:0,velocity:0,angle:0,shine:0,strokes:0,dragItem:null,activeLine:null,dragging:false};
+  this.state={id,gamePalette:getGame(id)?.palette,completed:false,actions:0,items:[],lines:[],dots:[],foam:[],color:0,brush:COLORS.beads[0],flip:0,velocity:0,angle:0,shine:0,strokes:0,dragItem:null,activeLine:null,dragging:false};
   this.initialize();this.render();this.last=performance.now();this.raf=requestAnimationFrame(t=>this.loop(t));
  }
  stop(){cancelAnimationFrame(this.raf);this.raf=0;this.pointer.down=false}
@@ -67,7 +68,7 @@ export class GameEngine{
  hit(item,p,pad=0){return Math.hypot(p.x-item.x,p.y-item.y)<=((item.r||0)+pad)}
  act(amount,kind,x,y){
   const s=this.state;if(!s)return;s.actions+=amount;s.strokes++;
-  this.callbacks.action?.(s.id,amount,kind,{x,y,actions:s.actions});
+  this.callbacks.action?.(s.id,amount,kind,{x,y,actions:s.actions});if(s.total&&s.actions>=s.total&&!s.completed){s.completed=true;this.callbacks.complete?.(s.id)}
  }
  interact(p,first){
   const s=this.state,id=s.id;
@@ -77,7 +78,7 @@ export class GameEngine{
     const hit=id==='keyboard'?p.x>=it.x&&p.x<=it.x+it.w&&p.y>=it.y&&p.y<=it.y+it.h:this.hit(it,p,2);
     if(hit&&!it.done){it.done=true;changed=true;this.burst(it.x,it.y,it.color,8);this.act(1,id==='keyboard'?'key':'pop',it.x,it.y);this.callbacks.sound?.(id==='keyboard'?'key':id==='buttons'?'press':'pop',s.actions)}
    }
-   if(id==='popit'&&s.items.every(it=>it.done)){s.flip++;s.items.forEach(it=>{it.done=false;it.color=COLORS.popit[(COLORS.popit.indexOf(it.color)+1)%COLORS.popit.length]});this.callbacks.message?.('Turn it over. A fresh side awaits.')}
+   if(id==='popit'&&s.items.every(it=>it.done)){s.flip++;s.completed=false;s.items.forEach(it=>{it.done=false;it.color=COLORS.popit[(COLORS.popit.indexOf(it.color)+1)%COLORS.popit.length]});this.callbacks.message?.('Turn it over. A fresh side awaits.')}
    if(changed&&id==='bubble'&&s.items.every(it=>it.done))this.callbacks.message?.('Every bubble found its little pop. ✳');
   }else if(id==='beads'){
    if(first){const item=s.items.find(q=>!q.done&&this.hit(q,p,7));if(item)s.dragItem={item,ox:p.x-item.x,oy:p.y-item.y}}
@@ -111,7 +112,7 @@ export class GameEngine{
   }
  }
  burst(x,y,color,n=8){if(this.motion)return;for(let i=0;i<n;i++)this.particles.push({x,y,vx:rand(-2,2),vy:rand(-2.7,1),life:rand(18,38),color,size:rand(2,5)})}
- loop(t){if(!this.state)return;const s=this.state;if(s.id==='spinner'){s.angle+=s.velocity*.8;s.velocity*=.988;if(Math.abs(s.velocity)<.0004)s.velocity=0}this.render();this.raf=requestAnimationFrame(time=>this.loop(time))}
+ loop(t){if(!this.state)return;const s=this.state;if(s.id==='spinner'&&!this.motion){s.angle+=s.velocity*.8;s.velocity*=.988;if(Math.abs(s.velocity)<.0004)s.velocity=0}this.render();this.raf=requestAnimationFrame(time=>this.loop(time))}
  background(){const c=this.ctx,w=this.width,h=this.height,g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,this.state.gamePalette?.[0]||'#dce8dd');g.addColorStop(1,this.state.gamePalette?.[1]||'#c4d5ca');c.fillStyle=g;c.fillRect(0,0,w,h);const glow=c.createRadialGradient(w*.5,h*.44,10,w*.5,h*.44,Math.max(w,h)*.62);glow.addColorStop(0,'#ffffff35');glow.addColorStop(1,'#ffffff00');c.fillStyle=glow;c.fillRect(0,0,w,h)}
  render(){
   if(!this.state||!this.width||!this.height)return;const c=this.ctx,s=this.state,w=this.width,h=this.height,id=s.id;this.background();
