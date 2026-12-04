@@ -118,7 +118,7 @@ export class GameEngine{
   this.renderer.setSize(this.width,this.height,false);
   this.camera.aspect=this.width/this.height;
   this.camera.updateProjectionMatrix();
-  this.render();
+  this.renderer.render(this.scene,this.camera);
  }
  start(id){
   if(this.disposed)return;
