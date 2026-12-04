@@ -22,7 +22,7 @@ export class LightingRig{
   this.environmentGenerator=pmrem;
   scene.environment=this.environment;
   scene.environmentIntensity=1.05;
-  room.dispose();
+  // RoomEnvironment owns no GPU textures; the generated PMREM is disposed with this rig.
 
   const hemi=new T.HemisphereLight("#fff7ec","#7c766c",1.45);
   scene.add(hemi);this.lights.push(hemi);
@@ -59,13 +59,13 @@ export class LightingRig{
    new T.PlaneGeometry(200,200),
    new T.MeshStandardMaterial({color:"#bdb9ae",roughness:.82,metalness:.01})
   );
-  floor.rotation.x=-Math.PI/2;floor.position.y=-1.14;floor.receiveShadow=true;floor.name="studio-floor";
+  floor.rotation.x=-Math.PI/2;floor.position.y=-.74;floor.receiveShadow=true;floor.name="studio-floor";
   this.scene.add(floor);
   const contact=new T.Mesh(
    new T.CircleGeometry(2.7,64),
    new T.MeshBasicMaterial({color:"#57534d",transparent:true,opacity:.085,depthWrite:false})
   );
-  contact.rotation.x=-Math.PI/2;contact.position.y=-1.125;contact.scale.set(1.4,1,.65);contact.name="soft-contact-shadow";
+  contact.rotation.x=-Math.PI/2;contact.position.y=-.725;contact.scale.set(1.4,1,.65);contact.name="soft-contact-shadow";
   this.scene.add(contact);
   this.contactShadow=contact;
  }
