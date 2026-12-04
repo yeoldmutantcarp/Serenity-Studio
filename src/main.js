@@ -1,14 +1,21 @@
 import {GAMES,getGame} from './catalog.js';
 import {Store} from './store.js';
 import {AudioStudio} from './audio.js';
+import {GameEngine as ClassicGameEngine} from './engine.js';
+window.__serenityDiagnostics={phase:'starting',renderer:'unknown',importError:null,constructorError:null,sceneError:null};
 let GameEngine;
 let rendererMode='3D';
 try{
  ({GameEngine}=await import('./renderer/realism-engine.js'));
+ window.__serenityDiagnostics.phase='3d-module-loaded';
+ window.__serenityDiagnostics.renderer='3D';
 }catch(error){
- console.warn('3D renderer unavailable; switching to the classic canvas renderer.',error);
- ({GameEngine}=await import('./engine.js'));
+ window.__serenityDiagnostics.phase='module-import-failed';
+ window.__serenityDiagnostics.importError=String(error?.stack||error);
+ console.error('Three.js module import failed.',error);
+ GameEngine=ClassicGameEngine;
  rendererMode='CLASSIC';
+ window.__serenityDiagnostics.renderer='CLASSIC';
 }
 const $=selector=>document.querySelector(selector);
 const store=new Store();
@@ -48,9 +55,11 @@ try{
  engine=new GameEngine($('#gameCanvas'),engineCallbacks);
 }catch(error){
  console.warn('WebGL could not be initialized; using the classic renderer.',error);
- const fallback=await import('./engine.js');
- GameEngine=fallback.GameEngine;
+ GameEngine=ClassicGameEngine;
  rendererMode='CLASSIC';
+ window.__serenityDiagnostics.phase='webgl-constructor-failed';
+ window.__serenityDiagnostics.constructorError=String(error?.stack||error);
+ window.__serenityDiagnostics.renderer='CLASSIC';
  const previousCanvas=$('#gameCanvas');
  const fallbackCanvas=document.createElement('canvas');
  fallbackCanvas.id='gameCanvas';
@@ -58,6 +67,7 @@ try{
  previousCanvas.replaceWith(fallbackCanvas);
  engine=new GameEngine(fallbackCanvas,engineCallbacks);
  $('#stageQuality').textContent='CLASSIC';
+ $('#savedStatus').textContent='CLASSIC FALLBACK / '+String(error?.message||error).slice(0,48);
 }
 
 function toast(message){
@@ -132,7 +142,36 @@ function openGame(id){
  $('#canvasHint').classList.toggle('is-hidden',!store.get().hints);
  engine.resize();
  engine.motion=store.get().motion;
- engine.start(id);
+ try{
+  engine.start(id);
+  const rendererInfo=engine.inspect?.();
+  if(rendererInfo){
+   window.__serenityDiagnostics.phase='3d-scene-ready';
+   window.__serenityDiagnostics.scene=rendererInfo;
+   window.__serenityDiagnostics.renderer='3D';
+   $('#savedStatus').textContent='REAL-TIME 3D / '+rendererInfo.interactiveObjects+' TACTILE OBJECTS';
+  }else{
+   window.__serenityDiagnostics.phase='classic-scene-ready';
+   window.__serenityDiagnostics.renderer='CLASSIC';
+   $('#savedStatus').textContent='CLASSIC CANVAS MODE';
+  }
+ }catch(error){
+  window.__serenityDiagnostics.phase='scene-build-failed';
+  window.__serenityDiagnostics.sceneError=String(error?.stack||error);
+  console.error('3D toy scene construction failed.',error);
+  engine.destroy?.();
+  const previousCanvas=$('#gameCanvas');
+  const fallbackCanvas=document.createElement('canvas');
+  fallbackCanvas.id='gameCanvas';
+  fallbackCanvas.setAttribute('aria-label','Interactive mini game area');
+  previousCanvas.replaceWith(fallbackCanvas);
+  engine=new ClassicGameEngine(fallbackCanvas,engineCallbacks);
+  rendererMode='CLASSIC';
+  engine.motion=store.get().motion;
+  engine.start(id);
+  $('#stageQuality').textContent='CLASSIC';
+  $('#savedStatus').textContent='3D FALLBACK / '+String(error?.message||error).slice(0,44);
+ }
  $('#finishLabel').textContent='Frosted Pearl';
  $('#stageQuality').textContent=engine.quality?.toUpperCase?.()||'CLASSIC';
  $('#stageLabel').textContent=(rendererMode==='3D'?'3D STUDIO / ':'CLASSIC STUDIO / ')+game.tag;
