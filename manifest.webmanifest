@@ -1,0 +1,18 @@
+{
+  "name": "Serenity Studio",
+  "short_name": "Serenity",
+  "description": "A little world of satisfying sensory toys.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101512",
+  "theme_color": "#101512",
+  "icons": [
+    {
+      "src": "./assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
