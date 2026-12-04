@@ -24,7 +24,7 @@ let currentId=null;
 let sessionActions=0;
 let activeCategory='all';
 
-const engine=new GameEngine($('#gameCanvas'),{
+const engineCallbacks={
  action:(id,amount,kind,point)=>{
   sessionActions+=amount;
   $('#sessionActions').textContent=String(Math.floor(sessionActions));
@@ -42,7 +42,17 @@ const engine=new GameEngine($('#gameCanvas'),{
  message:text=>toast(text),
  finish:(profile,index,total)=>{if(profile)$('#finishLabel').textContent=profile.label},
  sceneReady:(id)=>{$('#savedStatus').textContent=rendererMode==='3D'?'REAL-TIME 3D / PBR STUDIO':'CLASSIC CANVAS MODE'}
-});
+};
+let engine;
+try{
+ engine=new GameEngine($('#gameCanvas'),engineCallbacks);
+}catch(error){
+ console.warn('WebGL could not be initialized; using the classic renderer.',error);
+ const fallback=await import('./engine.js');
+ GameEngine=fallback.GameEngine;
+ rendererMode='CLASSIC';
+ engine=new GameEngine($('#gameCanvas'),engineCallbacks);
+}
 
 function toast(message){
  const el=$('#toast');
