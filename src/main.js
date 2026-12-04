@@ -235,9 +235,8 @@ document.addEventListener('keydown',event=>{
 });
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden)engine.stop();
- else if(currentId){engine.resize();engine.start(currentId)}
+ else if(currentId){engine.resize();engine.resume()}
 });
-store.subscribe(()=>{renderGrid()});
 $('#year').textContent=new Date().getFullYear();
 if(store.get().compact)grid.classList.add('is-compact');
 syncPreferences();
