@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101512"><meta name="description" content="A little world of satisfying sensory toys.">
+<title>Serenity Studio — Tiny moments of calm</title>
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<div class="app-shell">
+<header class="topbar">
+<a class="brand" href="./"><span class="brand-symbol">✳</span><span class="brand-copy"><strong>serenity<span>.</span></strong><small>STUDIO FOR SLOW MOMENTS</small></span></a>
+<div class="topbar-right"><div class="session-pill"><span class="live-dot"></span><span id="sessionLabel">your calm corner</span></div><button class="round-button" id="soundToggle" aria-label="Toggle sound">♫</button><button class="round-button" id="settingsOpen" aria-label="Settings">⚙</button></div>
+</header>
+<main id="homeView">
+<section class="welcome">
+<div class="welcome-copy"><div class="eyebrow"><span class="eyebrow-line"></span>A LITTLE SPACE TO RESET</div><h1>Less rush.<br><em>More hush.</em></h1><p>Pick up a tiny sensory toy. Press, pull, swirl and watch. No levels to beat, no clock to chase — just satisfying little moments, made by you.</p><div class="welcome-actions"><button class="button button-primary" id="surpriseButton">✦ Surprise me</button><button class="button button-quiet" id="resumeButton">Pick up where I left off ↗</button></div><div class="welcome-notes"><span>◌ No timers</span><span>⌁ Mouse + touch</span><span>♡ Made for a breather</span></div></div>
+<div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-sun">✳</div><div class="art-bubble bubble-one"></div><div class="art-bubble bubble-two"></div><div class="art-bubble bubble-three"></div><div class="art-stone stone-one"></div><div class="art-stone stone-two"></div><div class="art-caption">a softer kind<br>of play</div></div><div class="welcome-index">01 <span>—</span> 04</div>
+</section>
+<section class="shelf-section" aria-labelledby="shelfHeading">
+<div class="section-heading"><div><div class="eyebrow">THE TOY SHELF</div><h2 id="shelfHeading">Find your feeling.</h2><p>Little worlds, each with their own satisfying rhythm.</p></div><div class="shelf-controls"><label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Find a little something…" autocomplete="off"></label><button class="view-button" id="viewToggle" aria-label="Toggle compact grid">▦</button></div></div>
+<nav class="category-tabs" id="categoryTabs" aria-label="Filter toys"><button class="category-tab is-active" data-category="all">Everything <span>16</span></button><button class="category-tab" data-category="pop">Pop & press</button><button class="category-tab" data-category="texture">Soft textures</button><button class="category-tab" data-category="create">Color & create</button><button class="category-tab" data-category="care">Little rituals</button><button class="category-tab" data-category="saved">♡ Saved</button></nav>
+<div class="toy-grid" id="toyGrid"></div><div class="empty-state" id="emptyState" hidden><span>◌</span><h3>Nothing on this shelf</h3><p>Try another word or browse everything.</p><button class="button button-quiet" id="clearSearch">Clear filters ↗</button></div>
+</section>
+<section class="bottom-note"><div class="note-mark">✳</div><div><strong>A gentle reminder</strong><p>You don't need to finish anything here. Leave a toy halfway through. Come back whenever.</p></div><span class="note-right">TAKE YOUR TIME</span></section>
+</main>
+<section class="game-view" id="gameView" aria-label="Mini game" hidden>
+<div class="game-topline"><button class="back-link" id="backHome">← <span>Back to the shelf</span></button><div class="game-top-actions"><button class="text-action" id="gameHow">How to play</button><button class="icon-action" id="gameFavorite" aria-label="Save this toy">♡</button><button class="icon-action" id="gameFullscreen" aria-label="Toggle fullscreen">⛶</button></div></div>
+<div class="play-layout">
+<aside class="game-aside"><div class="eyebrow">YOUR LITTLE MOMENT</div><div class="game-aside-icon" id="activeIcon">◌</div><h2 id="activeTitle">Bubble wrap</h2><p id="activeDescription">A little pop, a little pause.</p><div class="game-instruction"><span class="instruction-dot"></span><span id="activeInstruction">Tap each bubble to pop it.</span></div><div class="game-stats"><div><span>THIS SESSION</span><strong id="sessionActions">0</strong></div><div><span>TOYS EXPLORED</span><strong id="toysExplored">0</strong></div></div><div class="game-aside-bottom"><button class="button button-quiet" id="resetGame">↻ Start fresh</button><button class="button button-primary" id="nextGame">Next little thing →</button></div></aside>
+<div class="stage-wrap"><div class="stage-toolbar"><div class="stage-label"><span class="stage-led"></span><span id="stageLabel">A QUIET LITTLE SPACE</span></div><div class="stage-tools"><button class="tool-chip" id="stageSound">♫ <span>Sound on</span></button><button class="tool-chip" id="stageHint">? <span>Hint</span></button></div></div><div class="canvas-frame"><canvas id="gameCanvas" aria-label="Interactive mini game area"></canvas><div class="canvas-hint" id="canvasHint">Tap or drag to begin</div><div class="completion-stamp" id="completionStamp" aria-live="polite">Lovely.</div></div><div class="stage-footer"><span id="stageMood">A little moment, just for you.</span><div class="stage-footer-right"><span id="stageCounter">∞</span><span class="tiny-divider"></span><span>NO RUSH</span></div></div></div>
+</div><div class="game-bottomline"><span>✳ SERENITY STUDIO</span><span>MAKE A LITTLE MESS. ENJOY THE MOMENT.</span><span id="savedStatus">Progress saves on this device</span></div>
+</section>
+<footer class="site-footer"><span>© <span id="year"></span> SERENITY STUDIO</span><span>GENTLE BY DESIGN <b>✳</b></span><span>BUILT FOR THE IN-BETWEEN</span></footer>
+</div>
+<div class="modal-backdrop" id="settingsModal" hidden><section class="settings-dialog" role="dialog" aria-modal="true" aria-labelledby="settingsTitle"><div class="dialog-heading"><div><div class="eyebrow">MAKE YOURSELF AT HOME</div><h2 id="settingsTitle">Little preferences.</h2></div><button class="close-button" data-close-settings aria-label="Close settings">×</button></div>
+<label class="setting-line"><span><strong>Soft sound effects</strong><small>Gentle pops, taps and little tones.</small></span><input id="prefSound" type="checkbox" checked></label><label class="setting-line"><span><strong>Reduced motion</strong><small>Keep movement calm and minimal.</small></span><input id="prefMotion" type="checkbox"></label><label class="setting-line"><span><strong>Show little hints</strong><small>Helpful tips inside each toy.</small></span><input id="prefHints" type="checkbox" checked></label><label class="setting-line"><span><strong>Ambient atmosphere</strong><small>A quiet, low-volume background tone.</small></span><input id="prefAmbient" type="checkbox"></label>
+<div class="dialog-footer"><button class="button button-quiet" id="clearProgress">Clear saved progress</button><button class="button button-primary" data-close-settings>All set ✳</button></div></section></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div><script type="module" src="./src/main.js"></script>
+</body></html>
