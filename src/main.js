@@ -10,6 +10,8 @@ const gameView=$('#gameView');
 const grid=$('#toyGrid');
 const search=$('#searchInput');
 const empty=$('#emptyState');
+const everythingCount=document.querySelector('.category-tab[data-category="all"] span');
+if(everythingCount)everythingCount.textContent=String(GAMES.length);
 let currentId=null;
 let sessionActions=0;
 let activeCategory='all';
