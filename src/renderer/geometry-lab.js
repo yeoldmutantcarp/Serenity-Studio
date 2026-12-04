@@ -23,7 +23,7 @@ export function roundedBox(THREE,width,height,depth,radius=0.12,segments=5){
   bevelThickness:r*.45,
   curveSegments:segments*2
  });
- geometry.translate(0,-(height-2*r)/2,0);
+ geometry.translate(0,0,-(height-2*r)/2);
  geometry.rotateX(-Math.PI/2);
  geometry.computeVertexNormals();
  return geometry;
