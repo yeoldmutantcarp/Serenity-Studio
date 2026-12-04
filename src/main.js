@@ -30,7 +30,7 @@ const engineCallbacks={
   $('#sessionActions').textContent=String(Math.floor(sessionActions));
   $('#stageCounter').textContent=Math.floor(sessionActions)+' '+(getGame(id)?.countLabel||'moments');
   store.record(id,amount);
-  if(kind==='pop'||kind==='press')$('#canvasHint').classList.add('is-hidden');
+  $('#canvasHint').classList.add('is-hidden');
  },
  sound:(kind,n)=>audio.play(kind,n),
  complete:id=>{
@@ -51,7 +51,13 @@ try{
  const fallback=await import('./engine.js');
  GameEngine=fallback.GameEngine;
  rendererMode='CLASSIC';
- engine=new GameEngine($('#gameCanvas'),engineCallbacks);
+ const previousCanvas=$('#gameCanvas');
+ const fallbackCanvas=document.createElement('canvas');
+ fallbackCanvas.id='gameCanvas';
+ fallbackCanvas.setAttribute('aria-label','Interactive mini game area');
+ previousCanvas.replaceWith(fallbackCanvas);
+ engine=new GameEngine(fallbackCanvas,engineCallbacks);
+ $('#stageQuality').textContent='CLASSIC';
 }
 
 function toast(message){
