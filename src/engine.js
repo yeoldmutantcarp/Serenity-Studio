@@ -31,6 +31,7 @@ export class GameEngine{
   this.initialize();this.render();this.last=performance.now();this.raf=requestAnimationFrame(t=>this.loop(t));
  }
  stop(){cancelAnimationFrame(this.raf);this.raf=0;this.pointer.down=false}
+ resume(){if(this.state&&!this.raf){this.last=performance.now();this.raf=requestAnimationFrame(t=>this.loop(t))}}
  reset(){if(this.state)this.start(this.state.id)}
  initialize(){
   const s=this.state,w=this.width,h=this.height;
