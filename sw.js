@@ -1,4 +1,4 @@
-const CACHE='serenity-studio-v2';
+const CACHE='serenity-studio-v3';
 const CORE=['./','./index.html','./styles.css','./manifest.webmanifest','./src/main.js','./src/catalog.js','./src/store.js','./src/audio.js','./src/engine.js','./assets/favicon.svg'];
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)));self.skipWaiting()});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))));self.clients.claim()});
