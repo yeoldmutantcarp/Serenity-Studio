@@ -55,17 +55,56 @@ export class LightingRig{
  }
  addFloor(){
   const T=this.THREE;
-  const floor=new T.Mesh(
-   new T.PlaneGeometry(200,200),
-   new T.MeshStandardMaterial({color:"#bdb9ae",roughness:.82,metalness:.01})
-  );
+  const textureCanvas=document.createElement("canvas");
+  textureCanvas.width=512;textureCanvas.height=512;
+  const context=textureCanvas.getContext("2d");
+  const gradient=context.createLinearGradient(0,0,512,512);
+  gradient.addColorStop(0,"#d9d5cb");
+  gradient.addColorStop(.48,"#c9c5ba");
+  gradient.addColorStop(1,"#ded9cf");
+  context.fillStyle=gradient;context.fillRect(0,0,512,512);
+  let seed=93;
+  const random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  context.globalAlpha=.13;
+  for(let i=0;i<4200;i++){
+   const x=random()*512,y=random()*512;
+   const radius=.2+random()*1.6;
+   context.fillStyle=random()>.5?"#ffffff":"#655f53";
+   context.beginPath();context.arc(x,y,radius,0,Math.PI*2);context.fill();
+  }
+  context.globalAlpha=.06;
+  context.strokeStyle="#ffffff";context.lineWidth=1;
+  for(let i=0;i<25;i++){
+   const y=random()*512;
+   context.beginPath();context.moveTo(0,y);context.bezierCurveTo(130,y-5,340,y+7,512,y-2);context.stroke();
+  }
+  context.globalAlpha=1;
+  const surfaceTexture=new T.CanvasTexture(textureCanvas);
+  surfaceTexture.colorSpace=T.SRGBColorSpace;
+  surfaceTexture.wrapS=T.RepeatWrapping;surfaceTexture.wrapT=T.RepeatWrapping;
+  surfaceTexture.repeat.set(6,6);
+  const floorMaterial=new T.MeshStandardMaterial({color:"#ffffff",map:surfaceTexture,roughness:.79,metalness:.015});
+  const floor=new T.Mesh(new T.PlaneGeometry(200,200),floorMaterial);
   floor.rotation.x=-Math.PI/2;floor.position.y=-.74;floor.receiveShadow=true;floor.name="studio-floor";
   this.scene.add(floor);
+
+  const shadowCanvas=document.createElement("canvas");
+  shadowCanvas.width=256;shadowCanvas.height=256;
+  const shadowContext=shadowCanvas.getContext("2d");
+  const shadowGradient=shadowContext.createRadialGradient(128,128,4,128,128,126);
+  shadowGradient.addColorStop(0,"rgba(34,36,31,0.34)");
+  shadowGradient.addColorStop(.3,"rgba(39,42,35,0.22)");
+  shadowGradient.addColorStop(.62,"rgba(49,51,44,0.075)");
+  shadowGradient.addColorStop(1,"rgba(49,51,44,0)");
+  shadowContext.fillStyle=shadowGradient;
+  shadowContext.fillRect(0,0,256,256);
+  const shadowTexture=new T.CanvasTexture(shadowCanvas);
   const contact=new T.Mesh(
-   new T.CircleGeometry(2.7,64),
-   new T.MeshBasicMaterial({color:"#57534d",transparent:true,opacity:.085,depthWrite:false})
+   new T.PlaneGeometry(5.8,4.4),
+   new T.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false,toneMapped:false})
   );
-  contact.rotation.x=-Math.PI/2;contact.position.y=-.725;contact.scale.set(1.4,1,.65);contact.name="soft-contact-shadow";
+  contact.rotation.x=-Math.PI/2;contact.position.y=-.725;contact.scale.set(1,1,.9);
+  contact.name="soft-contact-shadow";
   this.scene.add(contact);
   this.contactShadow=contact;
  }
