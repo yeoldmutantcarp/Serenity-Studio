@@ -1,0 +1,247 @@
+import {GAMES,getGame} from './catalog.js';
+import {Store} from './store.js';
+import {AudioStudio} from './audio.js';
+import {GameEngine} from './engine.js';
+const $=selector=>document.querySelector(selector);
+const store=new Store();
+const audio=new AudioStudio();
+const home=$('#homeView');
+const gameView=$('#gameView');
+const grid=$('#toyGrid');
+const search=$('#searchInput');
+const empty=$('#emptyState');
+let currentId=null;
+let sessionActions=0;
+let activeCategory='all';
+
+const engine=new GameEngine($('#gameCanvas'),{
+ action:(id,amount,kind,point)=>{
+  sessionActions+=amount;
+  $('#sessionActions').textContent=String(Math.floor(sessionActions));
+  $('#stageCounter').textContent=Math.floor(sessionActions)+' '+(getGame(id)?.countLabel||'moments');
+  store.record(id,amount);
+  if(kind==='pop'||kind==='press')$('#canvasHint').classList.add('is-hidden');
+ },
+ sound:(kind,n)=>audio.play(kind,n),
+ complete:id=>{
+  const stamp=$('#completionStamp');
+  stamp.classList.add('is-visible');
+  stamp.textContent='Beautifully done ✳';
+  window.setTimeout(()=>stamp.classList.remove('is-visible'),2400);
+ },
+ message:text=>toast(text)
+});
+
+function toast(message){
+ const el=$('#toast');
+ el.textContent=message;
+ el.classList.add('show');
+ window.clearTimeout(toast.timer);
+ toast.timer=window.setTimeout(()=>el.classList.remove('show'),1900);
+}
+
+function renderGrid(){
+ const state=store.get();
+ const query=search.value.trim().toLowerCase();
+ const filtered=GAMES.filter(game=>{
+  const categoryMatch=activeCategory==='all'||(activeCategory==='saved'?state.favorites.includes(game.id):game.category===activeCategory);
+  const queryMatch=!query||(game.title+' '+game.subtitle+' '+game.category).toLowerCase().includes(query);
+  return categoryMatch&&queryMatch;
+ });
+ grid.innerHTML=filtered.map(game=>{
+  const saved=state.favorites.includes(game.id);
+  return '<button class="toy-card" data-game="'+game.id+'" style="--art-bg:linear-gradient(140deg,'+game.palette[0]+','+game.palette[1]+')">'+
+   '<div class="toy-art"><span class="toy-art-orb"></span><span class="toy-art-emoji">'+game.emoji+'</span></div>'+
+   '<div class="toy-card-copy"><div class="toy-card-top"><h3>'+game.title+'</h3><span class="favorite-mark '+(saved?'is-saved':'')+'">'+(saved?'♥':'♡')+'</span></div>'+
+   '<p>'+game.subtitle+'</p><div class="toy-card-meta"><span>'+game.tag+'</span><span class="launch">OPEN ↗</span></div></div></button>';
+ }).join('');
+ empty.hidden=filtered.length!==0;
+ grid.hidden=filtered.length===0;
+ grid.querySelectorAll('[data-game]').forEach(card=>card.addEventListener('click',()=>openGame(card.dataset.game)));
+ $('#toysExplored').textContent=Object.keys(state.played).length;
+}
+
+function setCategory(id){
+ activeCategory=id;
+ document.querySelectorAll('.category-tab').forEach(tab=>tab.classList.toggle('is-active',tab.dataset.category===id));
+ renderGrid();
+}
+
+function syncPreferences(){
+ const state=store.get();
+ audio.setEnabled(state.sound);
+ if(state.ambient)audio.startAmbient();
+ else audio.stopAmbient();
+ $('#soundGlyph').textContent=state.sound?'♫':'♩';
+ $('#stageSound').innerHTML=(state.sound?'♫':'♩')+' <span>Sound '+(state.sound?'on':'off')+'</span>';
+ $('#prefSound').checked=state.sound;
+ $('#prefMotion').checked=state.motion;
+ $('#prefHints').checked=state.hints;
+ $('#prefAmbient').checked=state.ambient;
+ engine.motion=state.motion;
+}
+
+function openGame(id){
+ const game=getGame(id);
+ if(!game)return;
+ currentId=id;
+ sessionActions=0;
+ home.hidden=true;
+ gameView.hidden=false;
+ document.body.classList.add('playing');
+ $('#activeIcon').textContent=game.emoji;
+ $('#activeTitle').textContent=game.title;
+ $('#activeDescription').textContent=game.description;
+ $('#activeInstruction').textContent=game.instruction;
+ $('#stageLabel').textContent=game.tag;
+ $('#stageMood').textContent=game.mood;
+ $('#stageCounter').textContent='0 '+game.countLabel;
+ $('#sessionActions').textContent='0';
+ $('#gameFavorite').classList.toggle('is-saved',store.isFavorite(id));
+ $('#gameFavorite').textContent=store.isFavorite(id)?'♥':'♡';
+ $('#completionStamp').classList.remove('is-visible');
+ $('#canvasHint').textContent=game.instruction;
+ $('#canvasHint').classList.toggle('is-hidden',!store.get().hints);
+ engine.resize();
+ engine.motion=store.get().motion;
+ engine.start(id);
+ store.update({lastGame:id});
+ renderGrid();
+ syncPreferences();
+ window.scrollTo({top:0,behavior:store.get().motion?'auto':'smooth'});
+}
+
+function goHome(){
+ engine.stop();
+ currentId=null;
+ gameView.hidden=true;
+ home.hidden=false;
+ document.body.classList.remove('playing');
+ renderGrid();
+ window.scrollTo({top:0,behavior:store.get().motion?'auto':'smooth'});
+}
+
+function nextGame(){
+ const index=GAMES.findIndex(game=>game.id===currentId);
+ openGame(GAMES[(index+1)%GAMES.length].id);
+}
+
+function toggleSound(){
+ store.update({sound:!store.get().sound});
+ syncPreferences();
+ if(store.get().sound)audio.play('sparkle');
+}
+
+function showSettings(){
+ $('#settingsModal').hidden=false;
+ $('#prefSound').focus();
+}
+
+function hideSettings(){
+ $('#settingsModal').hidden=true;
+}
+
+$('#categoryTabs').addEventListener('click',event=>{
+ const tab=event.target.closest('[data-category]');
+ if(tab)setCategory(tab.dataset.category);
+});
+search.addEventListener('input',renderGrid);
+$('#clearSearch').addEventListener('click',()=>{
+ search.value='';
+ setCategory('all');
+});
+$('#surpriseButton').addEventListener('click',()=>{
+ openGame(GAMES[Math.floor(Math.random()*GAMES.length)].id);
+});
+$('#resumeButton').addEventListener('click',()=>{
+ openGame(store.get().lastGame||'bubble');
+});
+$('#backHome').addEventListener('click',goHome);
+$('#nextGame').addEventListener('click',nextGame);
+$('#resetGame').addEventListener('click',()=>{
+ sessionActions=0;
+ $('#sessionActions').textContent='0';
+ $('#stageCounter').textContent='0 '+getGame(currentId).countLabel;
+ $('#completionStamp').classList.remove('is-visible');
+ engine.reset();
+ $('#canvasHint').classList.remove('is-hidden');
+ toast('A fresh little start.');
+});
+$('#gameFavorite').addEventListener('click',()=>{
+ const saved=store.toggleFavorite(currentId);
+ $('#gameFavorite').textContent=saved?'♥':'♡';
+ $('#gameFavorite').classList.toggle('is-saved',saved);
+ renderGrid();
+ toast(saved?'Saved to your little shelf.':'Removed from saved toys.');
+});
+$('#soundToggle').addEventListener('click',toggleSound);
+$('#stageSound').addEventListener('click',toggleSound);
+$('#settingsOpen').addEventListener('click',showSettings);
+document.querySelectorAll('[data-close-settings]').forEach(button=>button.addEventListener('click',hideSettings));
+$('#settingsModal').addEventListener('click',event=>{
+ if(event.target===$('#settingsModal'))hideSettings();
+});
+$('#prefSound').addEventListener('change',event=>{
+ store.update({sound:event.target.checked});
+ syncPreferences();
+});
+$('#prefMotion').addEventListener('change',event=>{
+ store.update({motion:event.target.checked});
+ syncPreferences();
+});
+$('#prefHints').addEventListener('change',event=>{
+ store.update({hints:event.target.checked});
+ syncPreferences();
+ $('#canvasHint').classList.toggle('is-hidden',!event.target.checked);
+});
+$('#prefAmbient').addEventListener('change',event=>{
+ store.update({ambient:event.target.checked});
+ syncPreferences();
+});
+$('#clearProgress').addEventListener('click',()=>{
+ if(confirm('Clear saved score, favourites and preferences on this device?')){
+  store.clear();
+  syncPreferences();
+  renderGrid();
+  hideSettings();
+  toast('Your shelf is fresh again.');
+ }
+});
+$('#viewToggle').addEventListener('click',()=>{
+ grid.classList.toggle('is-compact');
+ store.update({compact:grid.classList.contains('is-compact')});
+});
+$('#gameHow').addEventListener('click',()=>{
+ const game=getGame(currentId);
+ if(game)toast(game.instruction);
+});
+$('#stageHint').addEventListener('click',()=>{
+ const hint=$('#canvasHint');
+ hint.textContent=getGame(currentId)?.instruction||'Take your time.';
+ hint.classList.remove('is-hidden');
+});
+$('#gameFullscreen').addEventListener('click',async()=>{
+ const target=$('.stage-wrap');
+ try{
+  if(!document.fullscreenElement)await target.requestFullscreen();
+  else await document.exitFullscreen();
+ }catch{toast('Fullscreen is not available here.')}
+});
+document.addEventListener('keydown',event=>{
+ if(event.key==='Escape'){
+  if(!$('#settingsModal').hidden)hideSettings();
+  else if(currentId)goHome();
+ }
+});
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)engine.stop();
+ else if(currentId){engine.resize();engine.start(currentId)}
+});
+store.subscribe(()=>{renderGrid()});
+$('#year').textContent=new Date().getFullYear();
+if(store.get().compact)grid.classList.add('is-compact');
+syncPreferences();
+renderGrid();
+if('serviceWorker'in navigator&&location.protocol.startsWith('http')){
+ window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(error=>console.info('Offline cache unavailable:',error)));
+}
