@@ -50,6 +50,16 @@ export class InteractionController{
   return this.raycaster.ray.intersectPlane(this.horizontalPlane,point)?point:null;
  }
  getCurrent(){return this.foundry.current}
+ intersectSurface(event){
+  const current=this.getCurrent();
+  if(!current)return null;
+  const kinds={paint:["paint-canvas"],sand:["sand"],zen:["zen-sand"],soap:["soap"],carpet:["carpet"],carwash:["car-body","sponge"],crystal:["crystal"],slime:["slime"]};
+  const accepted=kinds[current.id];
+  if(!accepted)return null;
+  const candidates=current.interactive.filter(object=>accepted.includes(object.userData.kind));
+  const hits=this.raycast(event,candidates);
+  return hits.length?hits[0].point:null;
+ }
  getActionTarget(event){
   const current=this.getCurrent();
   if(!current)return null;
@@ -83,6 +93,7 @@ export class InteractionController{
    case "spinner-arm":
    case "spinner-center":
     this.pressObject(object,meta.kind);
+    this.beginDrag(object,event);
     break;
    case "bead":
    case "stone":
@@ -122,7 +133,7 @@ export class InteractionController{
   if(this.drag){this.moveDrag(event);return;}
   const current=this.getCurrent();
   if(!current)return;
-  const ground=this.intersectGround(event);
+  const ground=this.intersectSurface(event)||this.intersectGround(event);
   if(!ground)return;
   if(this.stroke.length){
    const local=this.localPoint(ground);
@@ -170,8 +181,12 @@ export class InteractionController{
    this.animatePress(object,meta.pressed?-.1:0);
    this.callbacks.action?.(current.id,kind,object);
    this.callbacks.sound?.(current.id==="keyboard"?"key":"pop",meta.index||0);
-   if(current.id==="bubble"&&current.interactive.every(item=>item.userData.pressed)){
+   if(current.id==="bubble"&&current.interactive.filter(item=>item.userData.kind==="bubble").every(item=>item.userData.pressed)){
     this.callbacks.complete?.(current.id);
+   }
+   if(current.id==="popit"&&current.interactive.filter(item=>item.userData.kind==="bubble").every(item=>item.userData.pressed)){
+    current.interactive.filter(item=>item.userData.kind==="bubble").forEach(item=>{item.userData.pressed=false;this.animatePress(item,.1)});
+    this.callbacks.message?.("A fresh side, ready for another round.");
    }
   }else if(kind==="button"||kind==="key"){
    this.pressTarget=object;
@@ -202,7 +217,7 @@ export class InteractionController{
  releaseObject(object){
   const animation=object.userData.animation;
   if(animation&&animation.kind==="press"){
-   animation.from=object.position.y;animation.to=object.userData.homeY??object.position.y;
+   animation.from=object.position.y;animation.to=(object.userData.kind==="bubble"&&object.userData.pressed)?(object.userData.homeY??object.position.y)-.1:(object.userData.homeY??object.position.y);
    animation.elapsed=0;animation.duration=.22;
   }
  }
@@ -240,6 +255,11 @@ export class InteractionController{
    this.cleanCar(point);
   }else if(drag.kind==="rake"){
    this.continueSurfaceAction(point);
+  }else if(drag.kind==="spinner-arm"||drag.kind==="spinner-center"){
+   const delta=point.x-drag.lastPoint.x;
+   const current=this.getCurrent();
+   if(current?.spinner)current.spinner.rotation.y+=delta*1.7;
+   drag.lastPoint.copy(point);
   }
   this.callbacks.drag?.(current?.id,drag.kind,drag.object,point);
  }
