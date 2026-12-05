@@ -1,21 +1,62 @@
-export const GAMES=[
-{id:'bubble',title:'Bubble wrap',category:'pop',emoji:'🫧',subtitle:'A soft little pop, again and again.',description:'A sheet of satisfyingly glossy bubbles. Take your time and pop the whole lot.',instruction:'Tap or drag across the bubbles. Each one gives a tiny, springy pop.',tag:'POP & PRESS',palette:['#d4e7df','#9cc6b4'],mood:'A little pop, a little pause.',countLabel:'bubbles popped',actions:54},
-{id:'popit',title:'Rainbow pop-it',category:'pop',emoji:'🌈',subtitle:'Press every dimple, then turn it over.',description:'A soft silicone pop-it board in a gentle rainbow of colors.',instruction:'Press the raised dimples. Finish a side to flip the board over.',tag:'POP & PRESS',palette:['#edd3cf','#d0c5e3'],mood:'Press, release, repeat.',countLabel:'dimples pressed',actions:42},
-{id:'buttons',title:'Button board',category:'pop',emoji:'🔘',subtitle:'A board full of soft, clicky buttons.',description:'A collection of colorful buttons with different little tones.',instruction:'Tap any button. Try a rhythm, or just press whichever one catches your eye.',tag:'POP & PRESS',palette:['#d4d9c6','#b8c9bd'],mood:'Clickity, click.',countLabel:'buttons pressed',actions:30},
-{id:'keyboard',title:'Mech keyboard',category:'pop',emoji:'⌨️',subtitle:'A few notes, a few clicks.',description:'A pastel mechanical keyboard. Every key makes its own note.',instruction:'Tap the keys to hear their tones. There is no wrong melody.',tag:'POP & PRESS',palette:['#d6d6e2','#b7c9d0'],mood:'Find your own little tune.',countLabel:'keys pressed',actions:40},
-{id:'slime',title:'Cloud slime',category:'texture',emoji:'🪼',subtitle:'Stretch it. Poke it. Let it wobble.',description:'A glossy, pearly slime pool that stretches after your finger and slowly settles.',instruction:'Press and drag through the slime. Let go to watch it softly wobble back.',tag:'SOFT TEXTURES',palette:['#d2e8e4','#b7c9d6'],mood:'Soft, slow, squishy.',countLabel:'squishes',actions:20},
-{id:'soap',title:'Soap carving',category:'texture',emoji:'🧼',subtitle:'Shave tiny curls from a pastel bar.',description:'A neat bar of pearly soap with gentle curls that gather as you shave.',instruction:'Swipe across the soap bar to make delicate shavings.',tag:'SOFT TEXTURES',palette:['#e6d0d4','#d7c7dd'],mood:'A slow, tidy little shave.',countLabel:'shavings made',actions:18},
-{id:'sand',title:'Kinetic sand',category:'texture',emoji:'🏖️',subtitle:'Draw grooves in a soft sandy tray.',description:'A warm tray of fine kinetic sand. Leave marks, smooth them out, and begin again.',instruction:'Drag through the sand to rake lines. Press Reset to smooth the surface.',tag:'SOFT TEXTURES',palette:['#ead6b2','#cdb18a'],mood:'A soft line in the sand.',countLabel:'rake strokes',actions:12},
-{id:'carpet',title:'Carpet brush',category:'texture',emoji:'🧶',subtitle:'Brush plush fibers into tidy rows.',description:'A thick, soft rug with a split nap. Brush slowly and watch the fibers change direction.',instruction:'Brush across the rug. Each pass reveals a neat, velvety stripe.',tag:'SOFT TEXTURES',palette:['#d6c7dc','#a6b9b5'],mood:'Fluff it your way.',countLabel:'brush strokes',actions:14},
-{id:'foam',title:'Cloud foam',category:'texture',emoji:'☁️',subtitle:'Build a fluffy little foam garden.',description:'A pile of airy foam bubbles that grows and shifts under your fingertips.',instruction:'Tap to add a soft mound of foam. Drag to swirl the top.',tag:'SOFT TEXTURES',palette:['#d4e8e7','#e3d5e7'],mood:'Light as a little cloud.',countLabel:'foam added',actions:24},
-{id:'zen',title:'Zen garden',category:'create',emoji:'🪴',subtitle:'Rake slow circles around smooth stones.',description:'A miniature sand garden with smooth stones and a little wooden rake.',instruction:'Drag through the sand to draw calm grooves. Pick up a stone and move it.',tag:'COLOR & CREATE',palette:['#e4d4b7','#b8c3a5'],mood:'Make a quiet pattern.',countLabel:'garden strokes',actions:12},
-{id:'beads',title:'Bead sort',category:'create',emoji:'🟣',subtitle:'Guide little beads into matching bowls.',description:'A handful of glossy beads and five color-matched bowls.',instruction:'Drag a bead into the bowl with the matching color.',tag:'COLOR & CREATE',palette:['#dfcde0','#b6c5dd'],mood:'One little match at a time.',countLabel:'beads sorted',actions:25},
-{id:'paint',title:'Paint pour',category:'create',emoji:'🎨',subtitle:'Swirl a little color into the canvas.',description:'A creamy marble-paint canvas with five gentle colors to blend.',instruction:'Choose a color in the palette, then drag across the canvas to paint.',tag:'COLOR & CREATE',palette:['#e7c5cb','#b7c8da'],mood:'Let the colors find each other.',countLabel:'paint strokes',actions:20},
-{id:'mosaic',title:'Tiny mosaic',category:'create',emoji:'🧩',subtitle:'Place small tiles, make a pattern.',description:'A grid of little tiles waiting for a color and a bit of imagination.',instruction:'Choose a color along the bottom and tap tiles to fill them.',tag:'COLOR & CREATE',palette:['#d9d5c2','#b8c9c0'],mood:'A lovely little pattern.',countLabel:'tiles placed',actions:180},
-{id:'leaf',title:'Leaf press',category:'create',emoji:'🍃',subtitle:'Arrange delicate leaves into a keepsake.',description:'Arrange leaves on a little cream page and make a botanical composition.',instruction:'Drag leaves around the page. Tap empty space to add another leaf.',tag:'COLOR & CREATE',palette:['#d8e0c8','#c6d7bd'],mood:'A tiny botanical page.',countLabel:'leaves arranged',actions:12},
-{id:'spinner',title:'Fidget spinner',category:'pop',emoji:'🌀',subtitle:'Give it a flick and watch it glide.',description:'A three-petal spinner with gentle color gradients and soft motion.',instruction:'Drag around the center to give the spinner a little spin.',tag:'POP & PRESS',palette:['#d7d4e8','#b7c8da'],mood:'Round and round.',countLabel:'spins',actions:10},
-{id:'carwash',title:'Little car wash',category:'care',emoji:'🚙',subtitle:'Scrub away the suds and make it shine.',description:'A tiny car, a soft sponge and a clean, glossy finish.',instruction:'Drag the sponge over the car to scrub. Keep going until it sparkles.',tag:'LITTLE RITUALS',palette:['#c7dbd9','#a8c0ce'],mood:'A fresh little shine.',countLabel:'scrubs',actions:30},
-{id:'crystal',title:'Crystal polish',category:'care',emoji:'💎',subtitle:'Rub away the cloudy surface.',description:'A soft crystal that turns clear and glowy as you polish it.',instruction:'Rub the crystal with slow circular movements to bring back its shine.',tag:'LITTLE RITUALS',palette:['#cce0e5','#b5c7df'],mood:'A little light, uncovered.',countLabel:'polish passes',actions:25}
+/**
+ * Five carefully curated tactile worlds.
+ * Each playable object is a real-time Three.js scene with PBR materials.
+ */
+export const GAMES = [
+  {
+    id:"bubble", title:"Bubble Studio", category:"pop",
+    subtitle:"Soft silicone. Crisp little pops.",
+    description:"A close-up sheet of translucent silicone air pockets with a soft, springy response.",
+    instruction:"Press or drag across the raised bubbles. Each one softly collapses with a tiny pop.",
+    tag:"01 / POP & PRESS", palette:["#d9dce0","#8ba9a8"],
+    mood:"A satisfying little release.", countLabel:"bubbles pressed", actions:45,
+    coverX:"0%"
+  },
+  {
+    id:"slime", title:"Cloud Slime", category:"texture",
+    subtitle:"Pearlescent, glossy, slow-moving.",
+    description:"A luminous pool of cloud slime with tiny air pearls, gentle stretch and a slow wobble.",
+    instruction:"Press and drag the surface. Let go and watch the glossy slime gently settle.",
+    tag:"02 / SOFT TEXTURES", palette:["#c7d4df","#8f8eb9"],
+    mood:"Soft, slow, and endlessly squishy.", countLabel:"squishes", actions:20,
+    coverX:"25%"
+  },
+  {
+    id:"zen", title:"Zen Garden", category:"create",
+    subtitle:"Fine sand. Delicate, flowing grooves.",
+    description:"A miniature Japanese-inspired garden with fine mineral sand, smooth stones and a wooden rake.",
+    instruction:"Drag slowly through the sand to draw curved grooves. Move the stones to change the pattern.",
+    tag:"03 / QUIET RITUALS", palette:["#d8c3a4","#8c8876"],
+    mood:"Make a quiet pattern.", countLabel:"garden strokes", actions:18,
+    coverX:"50%"
+  },
+  {
+    id:"soap", title:"Soap Atelier", category:"texture",
+    subtitle:"Satin soap and delicate little curls.",
+    description:"A premium botanical soap bar with a pearly surface and soft shavings that gather as you work.",
+    instruction:"Swipe slowly across the soap to create fine curls and little shavings.",
+    tag:"04 / SLOW CRAFT", palette:["#e6d9d8","#bba9a4"],
+    mood:"A slow, tidy little ritual.", countLabel:"shavings made", actions:18,
+    coverX:"75%"
+  },
+  {
+    id:"crystal", title:"Crystal Polish", category:"care",
+    subtitle:"Clear facets. Light-catching edges.",
+    description:"A faceted crystal specimen on a stone pedestal. Polish it and watch the light travel through it.",
+    instruction:"Rub the crystal in gentle circles to smooth its surface and bring back its clarity.",
+    tag:"05 / LIGHT & FORM", palette:["#c5d4e4","#8b9fb4"],
+    mood:"A little light, uncovered.", countLabel:"polish passes", actions:25,
+    coverX:"100%"
+  }
 ];
-export const CATEGORIES=[{id:'all',label:'Everything'},{id:'pop',label:'Pop & press'},{id:'texture',label:'Soft textures'},{id:'create',label:'Color & create'},{id:'care',label:'Little rituals'},{id:'saved',label:'♡ Saved'}];
-export const getGame=id=>GAMES.find(game=>game.id===id);
+
+export const CATEGORIES = [
+  {id:"all",label:"Everything"},
+  {id:"pop",label:"Pop & press"},
+  {id:"texture",label:"Soft textures"},
+  {id:"create",label:"Quiet rituals"},
+  {id:"care",label:"Light & polish"},
+  {id:"saved",label:"♡ Saved"}
+];
+
+export const getGame = id => GAMES.find(game => game.id === id);
