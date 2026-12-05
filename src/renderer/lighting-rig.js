@@ -12,8 +12,8 @@ export class LightingRig{
  }
  build(){
   const T=this.THREE,scene=this.scene,renderer=this.renderer;
-  scene.background=new T.Color("#dedbd1");
-  scene.fog=new T.Fog("#dedbd1",13,28);
+  scene.background=new T.Color("#d5d0c6");
+  scene.fog=new T.Fog("#d5d0c6",15,31);
   const pmrem=new T.PMREMGenerator(renderer);
   pmrem.compileEquirectangularShader();
   const room=new RoomEnvironment();
@@ -21,13 +21,13 @@ export class LightingRig{
   this.environment=target.texture;
   this.environmentGenerator=pmrem;
   scene.environment=this.environment;
-  scene.environmentIntensity=1.05;
+  scene.environmentIntensity=1.22;
   // RoomEnvironment owns no GPU textures; the generated PMREM is disposed with this rig.
 
-  const hemi=new T.HemisphereLight("#fff7ec","#7c766c",1.45);
+  const hemi=new T.HemisphereLight("#fff8eb","#71685e",1.18);
   scene.add(hemi);this.lights.push(hemi);
 
-  const key=new T.DirectionalLight("#fff2dc",3.2);
+  const key=new T.DirectionalLight("#fff0d8",4.15);
   key.position.set(-4.8,8.5,5.5);key.castShadow=true;
   key.shadow.mapSize.set(2048,2048);
   key.shadow.camera.left=-7;key.shadow.camera.right=7;
@@ -37,15 +37,15 @@ export class LightingRig{
   key.shadow.radius=4;
   scene.add(key);this.lights.push(key);
 
-  const fill=new T.DirectionalLight("#d9e9ff",1.7);
+  const fill=new T.DirectionalLight("#d9e9ff",1.35);
   fill.position.set(5.5,4,-5);
   scene.add(fill);this.lights.push(fill);
 
-  const rim=new T.SpotLight("#fffaf0",170,24,Math.PI/5,.55,1.2);
+  const rim=new T.SpotLight("#fffaf0",215,26,Math.PI/5,.52,1.15);
   rim.position.set(1,7,-6);rim.target.position.set(0,0,0);
   scene.add(rim,rim.target);this.lights.push(rim);
 
-  const side=new T.SpotLight("#f0c9b8",75,18,Math.PI/4,.7,1.3);
+  const side=new T.SpotLight("#f0c9b8",105,20,Math.PI/4,.68,1.25);
   side.position.set(-6,3.2,-1);side.target.position.set(0,.2,0);
   scene.add(side,side.target);this.lights.push(side);
 
@@ -83,7 +83,7 @@ export class LightingRig{
   surfaceTexture.colorSpace=T.SRGBColorSpace;
   surfaceTexture.wrapS=T.RepeatWrapping;surfaceTexture.wrapT=T.RepeatWrapping;
   surfaceTexture.repeat.set(6,6);
-  const floorMaterial=new T.MeshStandardMaterial({color:"#ffffff",map:surfaceTexture,roughness:.79,metalness:.015});
+  const floorMaterial=new T.MeshPhysicalMaterial({color:"#ffffff",map:surfaceTexture,roughness:.55,metalness:.012,clearcoat:.16,clearcoatRoughness:.55});
   const floor=new T.Mesh(new T.PlaneGeometry(200,200),floorMaterial);
   floor.rotation.x=-Math.PI/2;floor.position.y=-.74;floor.receiveShadow=true;floor.name="studio-floor";
   this.scene.add(floor);
@@ -112,7 +112,7 @@ export class LightingRig{
   const T=this.THREE;
   const wall=new T.Mesh(
    new T.PlaneGeometry(200,30),
-   new T.MeshStandardMaterial({color:"#d9d5ca",roughness:.93})
+   new T.MeshStandardMaterial({color:"#d0cbc1",roughness:.86})
   );
   wall.position.set(0,7,-11);wall.receiveShadow=true;wall.name="studio-backdrop";
   this.scene.add(wall);
