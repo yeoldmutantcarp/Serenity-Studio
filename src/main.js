@@ -89,7 +89,7 @@ function renderGrid(){
  grid.innerHTML=filtered.map(game=>{
   const saved=state.favorites.includes(game.id);
   return '<button class="toy-card" data-game="'+game.id+'" aria-label="Open '+game.title+'">'+
-   '<div class="toy-art" style="--cover-x:'+game.coverX+'"><span class="toy-art-kicker">'+game.tag+'</span><span class="toy-card-open">EXPLORE ↗</span></div>'+
+   '<div class="toy-art toy-art--'+game.id+'"><span class="toy-art-platform"></span><span class="toy-art-object"></span><span class="toy-art-object-secondary"></span><span class="toy-art-detail"></span><span class="toy-art-glint"></span><span class="toy-art-kicker">'+game.tag+'</span><span class="toy-card-open">EXPLORE ↗</span></div>'+
    '<div class="toy-card-copy"><div class="toy-card-top"><h3>'+game.title+'</h3><span class="favorite-mark '+(saved?'is-saved':'')+'">'+(saved?'♥':'♡')+'</span></div>'+
    '<p>'+game.subtitle+'</p><div class="toy-card-meta"><span>REAL-TIME 3D</span><span class="launch">OPEN ↗</span></div></div></button>';
  }).join('');
