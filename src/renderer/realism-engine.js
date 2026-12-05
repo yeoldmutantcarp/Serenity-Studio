@@ -24,7 +24,7 @@ export class GameEngine{
   this.cameraRadius=8.5;this.cameraTheta=0;this.cameraPhi=.92;
   this.orbit=null;this.disposed=false;
   this.scene=new THREE.Scene();
-  this.camera=new THREE.PerspectiveCamera(34,1,.08,100);
+  this.camera=new THREE.PerspectiveCamera(30,1,.08,100);
   this.camera.position.set(0,5.4,8.3);
   this.camera.lookAt(this.cameraTarget);
   this.renderer=new THREE.WebGLRenderer({
@@ -57,7 +57,7 @@ export class GameEngine{
   const renderer=this.renderer;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.22;
+  renderer.toneMappingExposure=1.16;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.75));
@@ -142,10 +142,14 @@ export class GameEngine{
   this.raf=requestAnimationFrame(time=>this.loop(time));
  }
  cameraDistanceFor(id){
+  if(id==="bubble")return 7.35;
+  if(id==="slime")return 6.7;
+  if(id==="zen")return 7.65;
+  if(id==="soap")return 6.75;
+  if(id==="crystal")return 6.2;
   if(id==="keyboard"||id==="mosaic")return 9.6;
   if(id==="carwash"||id==="beads"||id==="popit")return 9.1;
-  if(id==="crystal"||id==="slime")return 7.3;
-  return 8.3;
+  return 8.1;
  }
  reset(){
   if(this.currentId)this.start(this.currentId);
