@@ -91,7 +91,7 @@ export class ToyFoundry{
   const bubble=this.mesh(smoothSphere(this.THREE,radius,40,28),material,group,[x,-.12,z],{
    interactive:true,kind:"bubble",index,finishable:true,homeY:-.12,pressed:false
   });
-  bubble.scale.y=.28;
+  bubble.scale.y=.42;
   const highlight=this.mesh(
    smoothSphere(this.THREE,radius*.12,16,10),
    new this.THREE.MeshBasicMaterial({color:"#ffffff",transparent:true,opacity:.7}),
@@ -184,7 +184,7 @@ export class ToyFoundry{
   const position=geometry.attributes.position;
   for(let i=0;i<position.count;i++){
    const x=position.getX(i),y=position.getY(i),z=position.getZ(i);
-   const wave=Math.sin(x*7.4+z*2.3)*Math.cos(z*6.1-y*3.2)*.035;
+   const wave=Math.sin(x*7.4+z*2.3)*Math.cos(z*6.1-y*3.2)*.052 + Math.sin(x*13.2-z*5.4)*.009;
    const belly=Math.max(0,1-Math.abs(y))*height;
    const radial=1+wave-belly*.16;
    position.setXYZ(i,x*radial,y*(.55+belly*.15),z*radial);
@@ -383,7 +383,7 @@ export class ToyFoundry{
   const gem=this.mesh(makeGemGeometry(this.THREE,1.1,2,13),this.material("crystal",0),group,[0,1.02,0],{
    interactive:true,kind:"crystal",finishable:true,dynamic:true
   });
-  gem.scale.set(.92,1.4,.92);
+  gem.scale.set(1.02,1.52,1.02);
   const facets=this.mesh(new this.THREE.IcosahedronGeometry(.75,1),this.accent("#ffffff",.08,0,1),group,[0,1.02,0],{role:"inner-refraction"});
   facets.material.transparent=true;facets.material.opacity=.12;facets.material.wireframe=true;
   const sparkle=this.accent("#ffffff",.04,0,1);
